@@ -105,7 +105,9 @@ TEXTS = {
         "directory_tree": "目录树: {path}",
         "filter_types": "筛选类型: {types}",
         "dir_indicator": "[目录] ",
-        "file_indicator": "[文件] "
+        "file_indicator": "[文件] ",
+        "lang_updated": "默认语言已更新为: {lang}",
+        "color_updated": "默认颜色设置已更新为: {status}"
     },
     "en": {
         "color_import_warn": r"""
@@ -152,7 +154,9 @@ TEXTS = {
         "directory_tree": "Directory tree: {path}",
         "filter_types": "Filter types: {types}",
         "dir_indicator": "[Dir] ",
-        "file_indicator": "[File] "
+        "file_indicator": "[File] ",
+        "lang_updated": "Default language updated to: {lang}",
+        "color_updated": "Default color setting updated to: {status}"
     }
 }
 
@@ -330,13 +334,18 @@ def main():
     if args.set_color is not None:
         config["use_color"] = (args.set_color == 'on')
         if save_config(config):
-            print(f"默认颜色设置已更新为: {'启用' if config['use_color'] else '禁用'}")
+            # 根据当前配置的语言显示颜色更新消息
+            status = "启用" if config["use_color"] else "禁用"
+            if config["language"] == "en":
+                status = "enabled" if config["use_color"] else "disabled"
+            print(TEXTS[config["language"]]["color_updated"].format(status=status))
         return  # 设置后退出，不执行目录树显示
 
     if args.set_lang is not None:
         config["language"] = args.set_lang
         if save_config(config):
-            print(f"默认语言已更新为: {args.set_lang}")
+            # 使用新设置的语言显示语言更新消息
+            print(TEXTS[args.set_lang]["lang_updated"].format(lang=args.set_lang))
         return  # 设置后退出，不执行目录树显示
 
     # 更新运行时设置
